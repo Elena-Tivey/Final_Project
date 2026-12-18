@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Your Book Catalogue</h1>
+
+<form method="post" action="{{ url_for('search') }}" class="inline">
+  <label>Search by
+    <select name="search_type">
+      <option value="isbn">ISBN</option>
+      <option value="title">Title</option>
+    </select>
+  </label>
+  <label>Search for <input name="query" placeholder="" required></label>
+  <button>Search</button>
+</form>
+
+{% if books %}
+<div class="scroll">
+<table>
+  <thead>
+    <tr><th>ISBN</th><th>Cover</th><th>Title</th><th>Author</th><th>Pages</th><th>Avg. rating</th><th>Action</th></tr>
+  </thead>
+  <tbody>
+  {% for b in books %}
+    <tr>
+      <td>{{ b.isbn }}</td>
+      <td>{% if b.thumbnail_url %}<img src="{{ b.thumbnail_url }}" alt="Cover of {{ b.title }}" width="64">{% else %}<span class="empty">None</span>{% endif %}</td>
+      <td>{{ b.title }}</td>
+      <td>{{ b.author }}</td>
+      <td>{{ b.page_count if b.page_count is not none else "n/a" }}</td>
+      <td>{{ b.average_rating if b.average_rating is not none else "n/a" }}</td>
+      <td>
+        <form method="post" action="{{ url_for('delete_book', book_id=b.id) }}"
+              data-title="{{ b.title }}">
+          <button class="danger">Delete</button>
+        </form>
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+<p class="empty">No books yet. Search by ISBN or title above to add your first one.</p>
+{% endif %}
+
+<dialog id="confirm-dialog">
+  <p id="confirm-text"></p>
+  <div class="dialog-actions">
+    <button type="button" id="confirm-cancel" class="secondary">Cancel</button>
+    <button type="button" id="confirm-ok" class="danger">Delete</button>
+  </div>
+</dialog>
+
+<script>
+  (function () {
+    const dialog = document.getElementById("confirm-dialog");
+    const text = document.getElementById("confirm-text");
+    let pendingForm = null;
+
+    document.querySelectorAll("form[data-title]").forEach(function (form) {
+      form.addEventListener("submit", function (e) {
+        e.preventDefault();
+        pendingForm = form;
+        text.textContent = "Remove \u201C" + form.dataset.title + "\u201D from your catalogue?";
+        dialog.showModal();
+      });
+    });
+
+    document.getElementById("confirm-cancel").addEventListener("click", function () {
+      pendingForm = null;
+      dialog.close();
+    });
+
+    document.getElementById("confirm-ok").addEventListener("click", function () {
+      dialog.close();
+      if (pendingForm) pendingForm.submit();
+    });
+  })();
+</script>
+{% endblock %}

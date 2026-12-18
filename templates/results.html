@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Search results · Book Catalogue{% endblock %}
+{% block content %}
+<h1>Choose a book</h1>
+<p>{{ results|length }} result{{ "s" if results|length != 1 }} for “{{ query }}”. Pick the one you own.</p>
+<div class="scroll">
+<table>
+  <thead><tr><th>Cover</th><th>Title</th><th>Author</th><th>Pages</th><th>Avg. rating</th><th>Action</th></tr></thead>
+  <tbody>
+  {% for b in results %}
+    <tr>
+      <td>{% if b.thumbnail_url %}<img src="{{ b.thumbnail_url }}" alt="Cover of {{ b.title }}" width="64">{% else %}<span class="empty">None</span>{% endif %}</td>
+      <td>{{ b.title }}</td>
+      <td>{{ b.author }}</td>
+      <td>{{ b.page_count if b.page_count is not none else "n/a" }}</td>
+      <td>{{ b.average_rating if b.average_rating is not none else "n/a" }}</td>
+      <td>
+        {% if b.volume_id in owned %}
+          <span class="empty">Already added</span>
+        {% else %}
+          <form method="post" action="{{ url_for('add_book') }}">
+            <input type="hidden" name="volume_id" value="{{ b.volume_id }}">
+            <input type="hidden" name="isbn" value="{{ b.isbn or '' }}">
+            <input type="hidden" name="title" value="{{ b.title }}">
+            <input type="hidden" name="author" value="{{ b.author }}">
+            <input type="hidden" name="page_count" value="{{ b.page_count if b.page_count is not none else '' }}">
+            <input type="hidden" name="average_rating" value="{{ b.average_rating if b.average_rating is not none else '' }}">
+            <input type="hidden" name="thumbnail_url" value="{{ b.thumbnail_url or '' }}">
+            <button>Add</button>
+          </form>
+        {% endif %}
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+<p><a href="{{ url_for('index') }}">Back to your books</a></p>
+{% endblock %}

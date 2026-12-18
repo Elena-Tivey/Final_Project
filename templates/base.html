@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Book Catalogue{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header>
+    <a class="brand" href="{{ url_for('index') }}">Book Catalogue</a>
+    {% if session.username %}
+      <span>{{ session.username }} · <a href="{{ url_for('logout') }}">Log out</a></span>
+    {% endif %}
+  </header>
+  <main>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}
+        <p class="flash {{ category }}" role="alert">{{ message }}</p>
+      {% endfor %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <script>
+    const clearError = () =>
+      document.querySelectorAll(".flash").forEach(el => el.remove());
+    document.querySelectorAll("input").forEach(input =>
+      input.addEventListener("input", clearError)
+    );
+  </script>
+</body>
+</html>
